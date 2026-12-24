@@ -69,7 +69,7 @@ packages_update() {
 }
 
 setup_manager_install() {
-  SCYLLA_GPG_KEY="d0a112e067426ab2 491c93b9de7496a7 a43e06657bac99e3 c503c686b007f39e"
+  SCYLLA_GPG_KEY="d0a112e067426ab2 491c93b9de7496a7 a43e06657bac99e3 c503c686b007f39e 6761a143fd02b78c"
   if [[ -n "$MANAGER_REPO_FILE_URL" ]]; then
     MANAGER_URL=${MANAGER_REPO_FILE_URL}
     MANAGER_PRODUCT_VERSION="scylla-manager"
