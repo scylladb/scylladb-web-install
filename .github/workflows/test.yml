@@ -12,7 +12,7 @@ jobs:
       first_releases: ${{ steps.list.outputs.first_releases }}
       latest_version: ${{ steps.list.outputs.latest_version }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - id: list
         run: |
           releases=$(./server --list-active-releases) || { echo "$releases"; exit 1; }
@@ -58,7 +58,7 @@ jobs:
         run: |
           yum install -y tar gzip
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - if: ${{ !((matrix.container == 'debian:12' || matrix.container == 'debian:13') && matrix.version == '2025.1.0') }}
         name: Install Scylla first release
@@ -73,35 +73,35 @@ jobs:
       matrix:
         series: ${{ fromJSON(needs.active_releases.outputs.series) }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - run: sudo ./server --scylla-version ${{ matrix.series }}
 
   test_nightly_master:
     name: Test installation for nightly-master version
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - run: sudo ./server --scylla-version nightly-master
 
   test_latest:
     name: Test installation for latest version
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - run: sudo ./server
   
   test_nightly_master_debug:
     name: Test installation for nightly-master debug repo
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - run: sudo ./server --scylla-version nightly-master --scylla-repo-file-url https://downloads.scylladb.com/unstable/scylla/master/deb/unified/latest/scylladb-debug-master/scylla-debug.list
 
   test_active_releases:
     name: Test listing active releases
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - run: sudo ./server --list-active-releases
 
   test_tarball_install:
@@ -127,7 +127,7 @@ jobs:
         name: Install prerequisites (Rocky)
         run: dnf install -y --allowerasing tar gzip findutils curl
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Test Scylla tarball download and extract
         run: |
@@ -171,7 +171,7 @@ jobs:
         name: Install prerequisites (Rocky)
         run: dnf install -y --allowerasing curl hostname
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Install Scylla Manager
         run: ./manager --manager-version 3.10.0
@@ -180,5 +180,5 @@ jobs:
     name: Test manager installation for latest version
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - run: sudo ./manager
