@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   jira-sync:
-    uses: scylladb/github-automation/.github/workflows/main_pr_events_jira_sync.yml@main
+    uses: scylladb/github-automation/.github/workflows/main_pr_events_jira_sync.yml@b985ecd9923b718e3e5266257790abf514b2e9fe # main, 2026-12-29
     with:
       caller_action: ${{ github.event.action }}
     secrets:

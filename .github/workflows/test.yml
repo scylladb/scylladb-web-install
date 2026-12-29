@@ -3,6 +3,9 @@ name: Tests
 on:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   active_releases:
     name: Get active releases
@@ -13,6 +16,8 @@ jobs:
       latest_version: ${{ steps.list.outputs.latest_version }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - id: list
         run: |
           releases=$(./server --list-active-releases) || { echo "$releases"; exit 1; }
@@ -59,10 +64,14 @@ jobs:
           yum install -y tar gzip
 
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
 
       - if: ${{ !((matrix.container == 'debian:12' || matrix.container == 'debian:13') && matrix.version == '2025.1.0') }}
         name: Install Scylla first release
-        run: ./server --scylla-version ${{ matrix.version }} ${{ matrix.product }}
+        env:
+          VERSION: ${{ matrix.version }}
+        run: ./server --scylla-version "$VERSION"
 
   test_latest_in_version:
     name: Test installation for latest in ${{ matrix.series }}
@@ -74,13 +83,19 @@ jobs:
         series: ${{ fromJSON(needs.active_releases.outputs.series) }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-      - run: sudo ./server --scylla-version ${{ matrix.series }}
+        with:
+          persist-credentials: false
+      - env:
+          SERIES: ${{ matrix.series }}
+        run: sudo ./server --scylla-version "$SERIES"
 
   test_nightly_master:
     name: Test installation for nightly-master version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - run: sudo ./server --scylla-version nightly-master
 
   test_latest:
@@ -88,6 +103,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - run: sudo ./server
   
   test_nightly_master_debug:
@@ -95,6 +112,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - run: sudo ./server --scylla-version nightly-master --scylla-repo-file-url https://downloads.scylladb.com/unstable/scylla/master/deb/unified/latest/scylladb-debug-master/scylla-debug.list
 
   test_active_releases:
@@ -102,6 +121,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - run: sudo ./server --list-active-releases
 
   test_tarball_install:
@@ -128,11 +149,14 @@ jobs:
         run: dnf install -y --allowerasing tar gzip findutils curl
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Test Scylla tarball download and extract
+        env:
+          SCYLLA_VERSION: ${{ needs.active_releases.outputs.latest_version }}
         run: |
           # Run only the download+extract portion; install.sh requires systemd which isn't available in containers
-          export SCYLLA_VERSION=${{ needs.active_releases.outputs.latest_version }}
           export ARCH=$(uname -m)
           SCYLLA_RELEASE=$(echo $SCYLLA_VERSION | sed -e "s/\([[:digit:]]\+\.[[:digit:]]\+\).*/\1/g")
           if [ "$ARCH" = "aarch64" ]; then ARCH_SUFFIX="aarch64"; else ARCH_SUFFIX="x86_64"; fi
@@ -172,6 +196,8 @@ jobs:
         run: dnf install -y --allowerasing curl hostname
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Install Scylla Manager
         run: ./manager --manager-version 3.10.0
@@ -181,4 +207,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - run: sudo ./manager
